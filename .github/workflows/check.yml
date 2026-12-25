@@ -1,0 +1,37 @@
+name: browser check
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: deps
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm i playwright@1.49.1 --no-audit --no-fund
+          npx playwright install chromium
+          which xvfb-run || (sudo apt-get update -qq && sudo apt-get install -y -qq xvfb)
+      - name: run
+        env:
+          SIGNUP_EMAIL: wipetmp+fl5f0@gmail.com
+          SIGNUP_PASS: Rowan#Harbor62!
+          CLAIM_URL: https://dash.cloudflare.com/claim-preview?claimToken=qFH12HHNxqud2jcyHJVAR4AwM_U0d0_LVsLjvR-XE3A
+        run: |
+          xvfb-run -a node signup.js 2>&1 | tee out.log
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: |
+            out.log
+            signup.png
+            token.txt
+            state.json
